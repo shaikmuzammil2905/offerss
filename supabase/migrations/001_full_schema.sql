@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.user_roles (
 CREATE OR REPLACE FUNCTION public.get_my_role()
 RETURNS public.app_role AS $$
   SELECT role FROM public.user_roles WHERE user_id = auth.uid() LIMIT 1;
-$$ LANGUAGE sql STABLE SECURITY DEFINER;
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public;
 
 CREATE OR REPLACE FUNCTION public.is_super_admin()
 RETURNS BOOLEAN AS $$
@@ -59,7 +59,10 @@ RETURNS BOOLEAN AS $$
     SELECT 1 FROM public.user_roles
     WHERE user_id = auth.uid() AND role = 'master_super_admin'
   );
-$$ LANGUAGE sql STABLE SECURITY DEFINER;
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public;
+
+GRANT EXECUTE ON FUNCTION public.get_my_role() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_super_admin() TO authenticated;
 
 -- Trigger on auth.users signup to auto-create profile + safe default role
 -- Never allow self-assignment of master_super_admin or area_franchise from signup!

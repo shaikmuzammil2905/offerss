@@ -253,6 +253,28 @@ export const AppProvider = ({ children }) => {
     if (error) throw error;
 
     const uid = data.user.id;
+
+    // 1. Verify profile exists and account is Active
+    const { data: profileRow, error: profileErr } = await supabase
+      .from('profiles')
+      .select('id, status')
+      .eq('id', uid)
+      .maybeSingle();
+
+    if (profileErr) {
+      await supabase.auth.signOut();
+      throw new Error(profileErr.message || 'Unable to verify account profile.');
+    }
+    if (!profileRow) {
+      await supabase.auth.signOut();
+      throw new Error('Account profile not found. Please contact Platform Administration.');
+    }
+    if (profileRow.status !== 'Active') {
+      await supabase.auth.signOut();
+      throw new Error(`Account is ${profileRow.status}. Please contact Platform Administration.`);
+    }
+
+    // 2. Verify assigned role via SECURITY DEFINER RPC (with direct table fallback)
     let actualRole = null;
     const { data: rpcRole, error: rpcErr } = await supabase.rpc('get_my_role');
     if (!rpcErr && rpcRole) {
@@ -265,10 +287,17 @@ export const AppProvider = ({ children }) => {
         .maybeSingle();
 
       if (roleErr && roleErr.code !== 'PGRST116') {
+        await supabase.auth.signOut();
         throw new Error(roleErr.message || 'Unable to verify account role.');
       }
-      actualRole = roleRow?.role || 'user';
+      actualRole = roleRow?.role || null;
     }
+
+    if (!actualRole) {
+      await supabase.auth.signOut();
+      throw new Error('No role assigned to this account. Please contact Platform Administration.');
+    }
+
     if (expectedRole && actualRole !== expectedRole) {
       await supabase.auth.signOut();
       throw new Error(`Access denied. This account is registered as "${ROLE_LABELS[actualRole] || actualRole}", not "${ROLE_LABELS[expectedRole] || expectedRole}".`);
