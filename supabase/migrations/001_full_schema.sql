@@ -95,7 +95,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -248,7 +248,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 DROP TRIGGER IF EXISTS trg_enforce_monthly_offer_limit ON public.offers;
 CREATE TRIGGER trg_enforce_monthly_offer_limit
@@ -587,6 +587,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.businesses;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.website_banners;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.notifications;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.categories;
+
+-- Schema & table-level grants for Supabase roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
+GRANT SELECT ON public.offers, public.categories, public.businesses, public.website_banners, public.website_content, public.subscription_plans, public.reviews TO anon;
 
 -- ----------------------------------------------------------------------------
 -- 12. SEED INITIAL CATEGORIES, PLANS & DEFAULT CMS CONTENT
