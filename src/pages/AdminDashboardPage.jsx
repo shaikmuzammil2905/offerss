@@ -865,14 +865,30 @@ export default function AdminDashboardPage() {
         )}
 
         {activeTab === 'audit' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>System Audit Logs ({auditLogs.length})</h2>
-            {auditLogs.map((log) => (
-              <div key={log.id} style={{ background: '#141418', borderRadius: '12px', padding: '10px 14px', fontSize: '12px', color: '#ccc', display: 'flex', justifyContent: 'space-between' }}>
-                <span><strong style={{ color: '#ffd700' }}>{log.action}</strong> on {log.entity_type} by {log.actor_email}</span>
-                <span style={{ color: '#777' }}>{new Date(log.created_at).toLocaleString()}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>System Audit Logs ({auditLogs.length})</h2>
+            </div>
+            {auditLogs.length === 0 ? (
+              <div style={{ background: '#141418', borderRadius: '14px', padding: '24px', textAlign: 'center', color: '#8e8e93' }}>
+                No audit logs recorded yet. Run <code>003_seed_past_data.sql</code> in Supabase or perform any admin action (approve offer, update banner, update order) to see live audit logs here.
               </div>
-            ))}
+            ) : (
+              auditLogs.map((log) => (
+                <div key={log.id} style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.16)', borderRadius: '12px', padding: '12px 14px', fontSize: '12px', color: '#ccc', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <div>
+                    <strong style={{ color: '#ffd700' }}>{log.action}</strong> on <strong>{log.entity_type}</strong>
+                    {log.actor_email ? ` by ${log.actor_email}` : ''}
+                    {log.details && Object.keys(log.details).length > 0 && (
+                      <div style={{ fontSize: '11px', color: '#8e8e93', marginTop: '3px' }}>
+                        {JSON.stringify(log.details)}
+                      </div>
+                    )}
+                  </div>
+                  <span style={{ color: '#777', fontSize: '11px' }}>{new Date(log.created_at).toLocaleString()}</span>
+                </div>
+              ))
+            )}
           </div>
         )}
 

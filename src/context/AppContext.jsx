@@ -230,6 +230,11 @@ export const AppProvider = ({ children }) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'website_banners' }, () => fetchPublicCatalog())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'website_content' }, () => fetchPublicCatalog())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'subscription_plans' }, () => fetchPublicCatalog())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_logs' }, (payload) => {
+        if (payload.new) {
+          setAuditLogs((prev) => (prev.some((l) => l.id === payload.new.id) ? prev : [payload.new, ...prev]));
+        }
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
         supabase.auth.getSession().then(({ data: { session: s } }) => {
           if (s?.user) {
@@ -347,14 +352,21 @@ export const AppProvider = ({ children }) => {
   // --------------------------------------------------------------------------
   const logAudit = async (action, entityType, entityId = null, details = {}) => {
     if (!session?.user) return;
-    await supabase.from('audit_logs').insert({
-      actor_id: session.user.id,
-      actor_email: session.user.email,
-      action,
-      entity_type: entityType,
-      entity_id: entityId ? String(entityId) : null,
-      details,
-    });
+    const { data, error } = await supabase
+      .from('audit_logs')
+      .insert({
+        actor_id: session.user.id,
+        actor_email: session.user.email,
+        action,
+        entity_type: entityType,
+        entity_id: entityId ? String(entityId) : null,
+        details,
+      })
+      .select()
+      .single();
+    if (!error && data) {
+      setAuditLogs((prev) => (prev.some((l) => l.id === data.id) ? prev : [data, ...prev]));
+    }
   };
 
   // --------------------------------------------------------------------------
