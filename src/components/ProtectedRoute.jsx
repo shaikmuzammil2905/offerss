@@ -15,7 +15,15 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    const path = location.pathname;
+    const loginTarget = path.startsWith('/admin')
+      ? '/login/super-admin'
+      : path.startsWith('/franchise')
+      ? '/login/franchise'
+      : path.startsWith('/business')
+      ? '/login/business'
+      : '/login/user';
+    return <Navigate to={loginTarget} state={{ from: path }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {

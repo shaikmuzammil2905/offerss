@@ -22,7 +22,7 @@ import {
 export default function DesktopNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { selectedCity, setSelectedCity, searchQuery, setSearchQuery, showToast, user } = useApp();
+  const { selectedCity, setSelectedCity, searchQuery, setSearchQuery, showToast, user, isAuthenticated } = useApp();
   const [cityOpen, setCityOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -232,7 +232,7 @@ export default function DesktopNavbar() {
         {/* 5. Portal Badges */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
           <button
-            onClick={() => navigate('/business')}
+            onClick={() => navigate(isAuthenticated ? '/business/dashboard' : '/login/business')}
             className={`desktop-portal-badge ${isBusiness ? 'active-badge' : ''}`}
             title="Merchant Portal"
           >
@@ -241,7 +241,7 @@ export default function DesktopNavbar() {
           </button>
 
           <button
-            onClick={() => navigate('/franchise')}
+            onClick={() => navigate(isAuthenticated ? '/franchise/dashboard' : '/login/franchise')}
             className={`desktop-portal-badge ${isFranchise ? 'active-badge' : ''}`}
             title="Franchise Hub"
           >
@@ -250,7 +250,7 @@ export default function DesktopNavbar() {
           </button>
 
           <button
-            onClick={() => navigate('/admin')}
+            onClick={() => navigate(isAuthenticated ? '/admin/dashboard' : '/login/super-admin')}
             className={`desktop-portal-badge ${isAdmin ? 'active-badge' : ''}`}
             title="Admin Command Hub"
           >
