@@ -43,7 +43,7 @@ export default function DashboardShell({
           <div style={{ fontSize: '11px', color: '#8e8e93', marginTop: '2px' }}>{user?.email}</div>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'inherit', gap: '4px', flexWrap: 'nowrap' }}>
+        <nav className="role-dashboard-nav">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;

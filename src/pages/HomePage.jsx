@@ -7,10 +7,11 @@ import { useApp } from '../context/AppContext';
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { offers, categories: dbCategories, banners, selectedCity, searchQuery, setSearchQuery } = useApp();
+  const { offers, categories: dbCategories, banners, websiteContent, selectedCity, searchQuery, setSearchQuery } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = ['All', ...(dbCategories.length ? dbCategories.filter((c) => c.is_active !== false).map((c) => c.name) : ['Mobiles', 'Fashion', 'Grocery', 'Dining'])];
+  const heroCms = websiteContent?.hero_section;
 
   const filteredOffers = offers.filter(o => {
     const matchesCategory = selectedCategory === 'All' || o.category?.toLowerCase() === selectedCategory.toLowerCase();
@@ -72,6 +73,18 @@ export default function HomePage() {
           )}
         </div>
       </div>
+
+      {/* Live Hero CMS Announcement Strip */}
+      {heroCms?.is_visible && heroCms?.content?.headline && (
+        <div style={{ maxWidth: '1400px', margin: '8px auto 0', padding: '0 20px' }}>
+          <div style={{ background: 'linear-gradient(90deg, #1b1708 0%, #121216 100%)', border: '1px solid rgba(255,215,0,0.28)', borderRadius: '14px', padding: '12px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffd700' }}>{heroCms.content.headline}</div>
+              {heroCms.content.subheadline && <div style={{ fontSize: '12px', color: '#bbb' }}>{heroCms.content.subheadline}</div>}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Live CMS Banners from Master Super Admin */}
       {banners && banners.filter((b) => b.is_active !== false).length > 0 && (

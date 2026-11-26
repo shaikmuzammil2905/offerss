@@ -228,6 +228,8 @@ export const AppProvider = ({ children }) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => fetchPublicCatalog())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, () => fetchPublicCatalog())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'website_banners' }, () => fetchPublicCatalog())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'website_content' }, () => fetchPublicCatalog())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'subscription_plans' }, () => fetchPublicCatalog())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
         supabase.auth.getSession().then(({ data: { session: s } }) => {
           if (s?.user) {
@@ -563,6 +565,54 @@ export const AppProvider = ({ children }) => {
     return data;
   };
 
+  const deleteBusiness = async (id) => {
+    const { error } = await supabase.from('businesses').delete().eq('id', id);
+    if (error) throw error;
+    await fetchPublicCatalog();
+    await logAudit('BUSINESS_DELETED', 'businesses', id);
+  };
+
+  const deleteFranchise = async (id) => {
+    const { error } = await supabase.from('franchises').delete().eq('id', id);
+    if (error) throw error;
+    setFranchises((prev) => prev.filter((f) => f.id !== id));
+    await logAudit('FRANCHISE_DELETED', 'franchises', id);
+  };
+
+  const updateUserProfile = async (id, patch) => {
+    const { data, error } = await supabase.from('profiles').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    setCustomers((prev) => prev.map((c) => (c.id === id ? { ...c, ...data } : c)));
+    await logAudit('USER_UPDATED', 'profiles', id, patch);
+    return data;
+  };
+
+  const saveSubscriptionPlan = async (planPayload, id = null) => {
+    const query = id
+      ? supabase.from('subscription_plans').update(planPayload).eq('id', id).select().single()
+      : supabase.from('subscription_plans').insert(planPayload).select().single();
+    const { data, error } = await query;
+    if (error) throw error;
+    await fetchPublicCatalog();
+    await logAudit(id ? 'PLAN_UPDATED' : 'PLAN_CREATED', 'subscription_plans', data.id);
+    return data;
+  };
+
+  const deleteSubscriptionPlan = async (id) => {
+    const { error } = await supabase.from('subscription_plans').delete().eq('id', id);
+    if (error) throw error;
+    await fetchPublicCatalog();
+    await logAudit('PLAN_DELETED', 'subscription_plans', id);
+  };
+
+  const moderateReview = async (id, status) => {
+    const { data, error } = await supabase.from('reviews').update({ status }).eq('id', id).select().single();
+    if (error) throw error;
+    setReviews((prev) => prev.map((r) => (r.id === id ? data : r)));
+    await logAudit('REVIEW_MODERATED', 'reviews', id, { status });
+    return data;
+  };
+
   const publicOffers = offers.filter((o) => o.status === 'Approved');
   const merchants = businesses;
 
@@ -619,13 +669,19 @@ export const AppProvider = ({ children }) => {
         deleteOffer,
         createBusiness,
         updateBusiness,
+        deleteBusiness,
         createFranchise,
         updateFranchise,
+        deleteFranchise,
+        updateUserProfile,
         saveBanner,
         deleteBanner,
         saveCategory,
         deleteCategory,
         saveWebsiteContent,
+        saveSubscriptionPlan,
+        deleteSubscriptionPlan,
+        moderateReview,
         savePlatformSetting,
         createSupportTicket,
         updateSupportTicket,

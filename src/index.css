@@ -565,6 +565,12 @@ html, body {
     max-height: calc(100vh - 96px);
     overflow-y: auto;
   }
+
+  .role-dashboard-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -584,8 +590,15 @@ html, body {
     padding: 10px;
     overflow-x: auto;
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .role-dashboard-nav {
+    display: flex;
     flex-direction: row;
     gap: 6px;
+    overflow-x: auto;
     white-space: nowrap;
   }
 }

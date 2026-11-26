@@ -1,9 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
 import AppLogo from './AppLogo';
 
 export default function DesktopFooter() {
   const navigate = useNavigate();
+  const { websiteContent } = useApp();
+
+  const footerDesc = websiteContent?.footer_info?.content?.description || "India's premier hyperlocal savings network connecting smart consumers with verified neighborhood retailers, dining spots, and premium services.";
+  const citiesText = websiteContent?.footer_info?.content?.citiesText || 'Operating across Hyderabad, Bengaluru, Mumbai, Delhi NCR & Chennai';
 
   return (
     <footer className="desktop-footer">
@@ -18,10 +23,10 @@ export default function DesktopFooter() {
               </span>
             </div>
             <p style={{ fontSize: '13px', color: '#8e8e93', lineHeight: '1.6', maxWidth: '300px' }}>
-              India's premier hyperlocal savings network connecting smart consumers with verified neighborhood retailers, dining spots, and premium services.
+              {footerDesc}
             </p>
             <div style={{ marginTop: '14px', fontSize: '12px', color: '#ffd700', fontWeight: '700' }}>
-              Operating across Hyderabad, Bengaluru, Mumbai, Delhi NCR & Chennai
+              {citiesText}
             </div>
           </div>
 
