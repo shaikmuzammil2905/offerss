@@ -523,8 +523,10 @@ CREATE POLICY "Public read approved reviews" ON public.reviews FOR SELECT USING 
 -- Profiles & Roles
 CREATE POLICY "Users read own profile" ON public.profiles FOR SELECT USING (id = auth.uid() OR public.is_super_admin());
 CREATE POLICY "Users update own profile" ON public.profiles FOR UPDATE USING (id = auth.uid() OR public.is_super_admin());
-CREATE POLICY "Users read own role" ON public.user_roles FOR SELECT USING (user_id = auth.uid() OR public.is_super_admin());
-CREATE POLICY "Only admin manages roles" ON public.user_roles FOR ALL USING (public.is_super_admin());
+CREATE POLICY "Users read own role" ON public.user_roles FOR SELECT USING (user_id = auth.uid());
+CREATE POLICY "Only admin inserts roles" ON public.user_roles FOR INSERT WITH CHECK (public.is_super_admin());
+CREATE POLICY "Only admin updates roles" ON public.user_roles FOR UPDATE USING (public.is_super_admin());
+CREATE POLICY "Only admin deletes roles" ON public.user_roles FOR DELETE USING (public.is_super_admin());
 
 -- Businesses
 CREATE POLICY "Business owner manages own shop" ON public.businesses FOR ALL USING (owner_user_id = auth.uid() OR public.is_super_admin());

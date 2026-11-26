@@ -176,12 +176,16 @@ export const AppProvider = ({ children }) => {
     }
 
     const uid = authSession.user.id;
-    const [{ data: profileData }, { data: roleData }] = await Promise.all([
+    const [{ data: profileData }, { data: rpcRole }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
-      supabase.from('user_roles').select('role').eq('user_id', uid).maybeSingle(),
+      supabase.rpc('get_my_role'),
     ]);
 
-    const resolvedRole = roleData?.role || 'user';
+    let resolvedRole = rpcRole;
+    if (!resolvedRole) {
+      const { data: roleData } = await supabase.from('user_roles').select('role').eq('user_id', uid).maybeSingle();
+      resolvedRole = roleData?.role || 'user';
+    }
     const resolvedProfile = profileData || {
       id: uid,
       full_name: authSession.user.user_metadata?.full_name || authSession.user.email?.split('@')[0] || 'Offers User',
@@ -249,17 +253,22 @@ export const AppProvider = ({ children }) => {
     if (error) throw error;
 
     const uid = data.user.id;
-    const { data: roleRow, error: roleErr } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', uid)
-      .maybeSingle();
+    let actualRole = null;
+    const { data: rpcRole, error: rpcErr } = await supabase.rpc('get_my_role');
+    if (!rpcErr && rpcRole) {
+      actualRole = rpcRole;
+    } else {
+      const { data: roleRow, error: roleErr } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', uid)
+        .maybeSingle();
 
-    if (roleErr && roleErr.code !== 'PGRST116') {
-      throw new Error('Unable to verify account role.');
+      if (roleErr && roleErr.code !== 'PGRST116') {
+        throw new Error(roleErr.message || 'Unable to verify account role.');
+      }
+      actualRole = roleRow?.role || 'user';
     }
-
-    const actualRole = roleRow?.role || 'user';
     if (expectedRole && actualRole !== expectedRole) {
       await supabase.auth.signOut();
       throw new Error(`Access denied. This account is registered as "${ROLE_LABELS[actualRole] || actualRole}", not "${ROLE_LABELS[expectedRole] || expectedRole}".`);
