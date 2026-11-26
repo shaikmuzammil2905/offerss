@@ -71,6 +71,7 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
+  const [orderAreaFilter, setOrderAreaFilter] = useState('All');
 
   // Edit IDs
   const [editingOfferId, setEditingOfferId] = useState(null);
@@ -163,16 +164,22 @@ export default function AdminDashboardPage() {
     { id: 'audit', label: 'Audit Logs', icon: History },
   ];
 
+  const orderAreas = ['All', ...Array.from(new Set(orders.map((o) => o.franchises?.city || o.businesses?.city).filter(Boolean)))];
+
   const filteredOrders = orders.filter((o) => {
     const matchesStatus = orderStatusFilter === 'All' || o.order_status === orderStatusFilter;
+    const orderCity = o.franchises?.city || o.businesses?.city || '';
+    const matchesArea = orderAreaFilter === 'All' || orderCity === orderAreaFilter;
     const q = orderSearch.toLowerCase();
     const matchesQuery =
       !q ||
       o.order_number?.toLowerCase().includes(q) ||
       o.customer_name?.toLowerCase().includes(q) ||
+      o.customer_email?.toLowerCase().includes(q) ||
       o.business_name?.toLowerCase().includes(q) ||
+      o.franchises?.zone_name?.toLowerCase().includes(q) ||
       o.offer_title?.toLowerCase().includes(q);
-    return matchesStatus && matchesQuery;
+    return matchesStatus && matchesArea && matchesQuery;
   });
 
   const exportOrdersCsv = () => {
@@ -600,7 +607,12 @@ export default function AdminDashboardPage() {
             </div>
 
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <input className="form-input" style={{ flex: 1, minWidth: '200px' }} placeholder="Search order ID, customer, business..." value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} />
+              <input className="form-input" style={{ flex: 1, minWidth: '200px' }} placeholder="Search order ID, customer, area, business..." value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} />
+              <select className="form-input" style={{ width: 'auto' }} value={orderAreaFilter} onChange={(e) => setOrderAreaFilter(e.target.value)}>
+                {orderAreas.map((area) => (
+                  <option key={area} value={area}>{area === 'All' ? 'All Areas' : area}</option>
+                ))}
+              </select>
               <select className="form-input" style={{ width: 'auto' }} value={orderStatusFilter} onChange={(e) => setOrderStatusFilter(e.target.value)}>
                 {['All', 'New Order', 'Accepted', 'Processing', 'Ready', 'Completed', 'Cancelled'].map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -614,10 +626,18 @@ export default function AdminDashboardPage() {
               filteredOrders.map((ord) => (
                 <div key={ord.id} style={{ background: '#141418', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '14px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
-                    <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: 900 }}>{ord.order_number} • {ord.payment_status}</div>
-                    <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>{ord.customer_name} → {ord.business_name}</div>
-                    <div style={{ fontSize: '12px', color: '#a0a0ab' }}>{ord.offer_title} • Qty: {ord.quantity} • ₹{ord.total_amount}</div>
-                    <div style={{ fontSize: '11px', color: '#777' }}>{ord.customer_email} {ord.customer_phone} • {new Date(ord.created_at).toLocaleString()}</div>
+                    <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: 900 }}>
+                      {ord.order_number} • Payment: {ord.payment_status} • Area: {ord.franchises?.zone_name || ord.businesses?.area || ord.businesses?.city || 'Hyderabad'}
+                    </div>
+                    <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff', marginTop: '2px' }}>
+                      User: {ord.customer_name} → {ord.business_name}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#a0a0ab' }}>
+                      {ord.offer_title} • Qty: {ord.quantity} • ₹{ord.total_amount}
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#777', marginTop: '2px' }}>
+                      {ord.customer_email || ''} {ord.customer_phone ? `• ${ord.customer_phone}` : ''} • {new Date(ord.created_at).toLocaleString()}
+                    </div>
                   </div>
                   <select
                     className="form-input"

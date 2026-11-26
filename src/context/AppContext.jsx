@@ -128,7 +128,7 @@ export const AppProvider = ({ children }) => {
     if (!uid) return;
     try {
       const [ordersRes, savedRes, notifRes, ticketsRes] = await Promise.all([
-        supabase.from('orders').select('*').order('created_at', { ascending: false }),
+        supabase.from('orders').select('*, franchises(zone_name, city), businesses(city, area)').order('created_at', { ascending: false }),
         supabase.from('saved_offers').select('offer_id').eq('user_id', uid),
         supabase.from('notifications').select('*').order('created_at', { ascending: false }),
         supabase.from('support_tickets').select('*').order('created_at', { ascending: false }),
@@ -238,7 +238,7 @@ export const AppProvider = ({ children }) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
         supabase.auth.getSession().then(({ data: { session: s } }) => {
           if (s?.user) {
-            supabase.from('orders').select('*').order('created_at', { ascending: false }).then(({ data }) => {
+            supabase.from('orders').select('*, franchises(zone_name, city), businesses(city, area)').order('created_at', { ascending: false }).then(({ data }) => {
               if (data) setOrders(data);
             });
           }
