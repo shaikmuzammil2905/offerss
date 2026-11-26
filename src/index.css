@@ -29,6 +29,7 @@ html, body {
   background-color: #070709;
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
 }
 
 #root {
@@ -452,19 +453,27 @@ html, body {
   .phone-viewport-container {
     max-width: 1400px !important;
     width: 100% !important;
+    min-height: auto !important;
+    flex: 1 0 auto !important;
     margin: 0 auto;
     background: transparent !important;
     box-shadow: none !important;
     border: none !important;
   }
 
+  /* Remove mobile bottom-nav clearance on desktop so there is no empty gap above footer */
+  main > div[style*="padding-bottom: 90px"],
+  main > div[style*="paddingBottom"] {
+    padding-bottom: 20px !important;
+  }
+
   /* Split Layout for Desktop: Left Hero Map & Right Offers Feed */
   .desktop-split-container {
     display: grid !important;
-    grid-template-columns: 460px 1fr !important;
-    gap: 28px !important;
+    grid-template-columns: 440px 1fr !important;
+    gap: 24px !important;
     align-items: flex-start !important;
-    padding: 20px 24px !important;
+    padding: 16px 20px !important;
   }
 
   .desktop-sticky-left {
@@ -509,29 +518,75 @@ html, body {
   .desktop-details-layout {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 32px !important;
+    gap: 24px !important;
     max-width: 1280px !important;
-    margin: 24px auto !important;
-    padding: 0 24px !important;
+    margin: 16px auto !important;
+    padding: 0 20px !important;
     align-items: start !important;
   }
 
   /* Desktop Profile Dual Pane Grid */
   .desktop-profile-layout {
     display: grid !important;
-    grid-template-columns: 340px 1fr !important;
-    gap: 28px !important;
+    grid-template-columns: 320px 1fr !important;
+    gap: 24px !important;
     max-width: 1200px !important;
-    margin: 24px auto !important;
-    padding: 0 24px !important;
+    margin: 16px auto !important;
+    padding: 0 20px !important;
     align-items: start !important;
   }
 
   /* Desktop Sub-pages Wide Container */
   .desktop-page-container {
-    max-width: 1100px !important;
-    margin: 24px auto !important;
-    padding: 0 24px !important;
+    max-width: 1160px !important;
+    margin: 14px auto !important;
+    padding: 0 20px !important;
+  }
+
+  /* Responsive Role Dashboard Shell */
+  .role-dashboard-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 20px;
+    align-items: start;
+  }
+
+  .role-dashboard-sidebar {
+    position: sticky;
+    top: 76px;
+    background: #111116;
+    border: 1px solid rgba(255, 215, 0, 0.22);
+    border-radius: 18px;
+    padding: 14px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .role-dashboard-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px 12px 90px;
+    width: 100%;
+  }
+
+  .role-dashboard-sidebar {
+    width: 100%;
+    background: #111116;
+    border: 1px solid rgba(255, 215, 0, 0.22);
+    border-radius: 16px;
+    padding: 10px;
+    overflow-x: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    white-space: nowrap;
   }
 }
 
@@ -617,10 +672,10 @@ html, body {
 /* Desktop Footer */
 .desktop-footer {
   width: 100%;
-  margin-top: 60px;
+  margin-top: 24px;
   background: #09090b;
   border-top: 1px solid rgba(255, 215, 0, 0.2);
-  padding: 48px 24px 32px;
+  padding: 32px 24px 24px;
 }
 
 .desktop-footer-inner {

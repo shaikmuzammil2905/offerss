@@ -1,306 +1,330 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import Header from '../components/Header';
+import DashboardShell from '../components/DashboardShell';
+import CloudinaryUploadField from '../components/CloudinaryUploadField';
 import { useApp } from '../context/AppContext';
 import {
+  LayoutDashboard,
   Store,
-  Upload,
-  CheckCircle2,
-  TrendingUp,
-  Sparkles,
-  BarChart3,
-  Calendar,
-  Eye,
-  ArrowRight,
-  ShieldCheck,
+  Tag,
   PlusCircle,
-  Clock,
-  PhoneCall
+  ShoppingBag,
+  Bell,
+  HelpCircle,
+  CheckCircle2,
+  Trash2,
 } from 'lucide-react';
 
 export default function BusinessPanelPage() {
-  const navigate = useNavigate();
-  const { offers } = useApp();
+  const {
+    user,
+    businesses,
+    allOffers,
+    orders,
+    categories,
+    notifications,
+    supportTickets,
+    createBusiness,
+    updateBusiness,
+    createOffer,
+    updateOffer,
+    deleteOffer,
+    updateOrderStatus,
+    createSupportTicket,
+    showToast,
+  } = useApp();
 
-  // Find store's active deals
-  const myLiveOffer = offers[0];
+  const [activeTab, setActiveTab] = useState('overview');
+
+  const myBusiness = businesses.find((b) => b.owner_user_id === user?.id) || businesses[0] || null;
+  const myOffers = allOffers.filter((o) => !myBusiness || o.business_id === myBusiness.id);
+  const myOrders = orders.filter((o) => !myBusiness || o.business_id === myBusiness.id);
+
+  const [bizForm, setBizForm] = useState({
+    business_name: myBusiness?.business_name || '',
+    category_name: myBusiness?.category_name || 'Mobiles',
+    description: myBusiness?.description || '',
+    phone: myBusiness?.phone || user?.phone || '',
+    whatsapp: myBusiness?.whatsapp || '',
+    email: myBusiness?.email || user?.email || '',
+    address: myBusiness?.address || '',
+    city: myBusiness?.city || 'Hyderabad',
+    area: myBusiness?.area || '',
+    working_hours: myBusiness?.working_hours || '10:00 AM - 9:30 PM',
+    logo_url: myBusiness?.logo_url || '',
+    logo_public_id: myBusiness?.logo_public_id || '',
+    cover_url: myBusiness?.cover_url || '',
+    cover_public_id: myBusiness?.cover_public_id || '',
+  });
+
+  const [offerForm, setOfferForm] = useState({
+    title: '',
+    category_name: categories[0]?.name || 'Mobiles',
+    discount_text: '30% OFF',
+    offer_price: '499',
+    description: '',
+    long_description: '',
+    expiry_date: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
+    banner_image_url: '',
+    banner_public_id: '',
+  });
+
+  const [ticketSubject, setTicketSubject] = useState('');
+  const [ticketMsg, setTicketMsg] = useState('');
+
+  const navItems = [
+    { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'profile', label: 'Business Profile', icon: Store },
+    { id: 'offers', label: 'Manage Offers', icon: Tag, badge: myOffers.length },
+    { id: 'add-offer', label: 'Add New Offer', icon: PlusCircle },
+    { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: myOrders.length },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'support', label: 'Support', icon: HelpCircle },
+  ];
+
+  const handleSaveBusiness = async (e) => {
+    e.preventDefault();
+    try {
+      if (myBusiness?.id) {
+        await updateBusiness(myBusiness.id, bizForm);
+        showToast('Business profile updated!');
+      } else {
+        await createBusiness({ ...bizForm, owner_user_id: user?.id, owner_name: user?.name, status: 'Pending' });
+        showToast('Business registered and sent for Admin approval!');
+      }
+    } catch (err) {
+      showToast(err.message || 'Failed to save business profile', 'error');
+    }
+  };
+
+  const handleCreateOffer = async (e) => {
+    e.preventDefault();
+    try {
+      await createOffer({
+        business_id: myBusiness?.id || null,
+        title: offerForm.title || myBusiness?.business_name || 'Special Deal',
+        category_name: offerForm.category_name,
+        discount_text: offerForm.discount_text,
+        badge: offerForm.discount_text,
+        offer_price: Number(offerForm.offer_price) || 0,
+        description: offerForm.description,
+        long_description: offerForm.long_description || offerForm.description,
+        expiry_date: offerForm.expiry_date,
+        banner_image_url: offerForm.banner_image_url,
+        banner_public_id: offerForm.banner_public_id,
+        city: myBusiness?.city || 'Hyderabad',
+        location_text: myBusiness?.address || myBusiness?.city || 'Hyderabad',
+        phone: myBusiness?.phone || user?.phone,
+        status: 'Pending',
+      });
+      setOfferForm({ ...offerForm, title: '', description: '', long_description: '', banner_image_url: '', banner_public_id: '' });
+      showToast('Offer submitted! Pending Master Admin approval.');
+      setActiveTab('offers');
+    } catch (err) {
+      showToast(err.message || 'Could not create offer', 'error');
+    }
+  };
 
   return (
-    <div style={{ paddingBottom: '90px' }}>
-      {/* Business Panel Header with Menu icon (showBack=false opens the slide-out menu) */}
-      <Header
-        title="Business Panel"
-        showBack={false}
-        showNotifications={false}
-      />
-
-      {/* Hero Store Showcase Header (Matching Screenshot 4) */}
-      <div style={{ position: 'relative', height: '215px', overflow: 'hidden', background: '#0e0e12' }}>
-        <img
-          src="https://images.unsplash.com/photo-1555421689-491a97ff2040?auto=format&fit=crop&w=900&q=85"
-          alt="Business Store Front"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center 40%',
-            filter: 'brightness(0.85) contrast(1.05)'
-          }}
-        />
-        <div style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(180deg, rgba(8, 8, 10, 0.45) 0%, rgba(8, 8, 10, 0.15) 35%, rgba(12, 12, 14, 0.98) 100%)'
-        }} />
-
-        {/* Merchant Badge */}
-        <div style={{
-          position: 'absolute',
-          top: '16px',
-          left: '18px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          backgroundColor: 'rgba(10, 10, 14, 0.85)',
-          backdropFilter: 'blur(12px)',
-          padding: '6px 14px',
-          borderRadius: '24px',
-          border: '1.8px solid #ffd700',
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.8)'
-        }}>
-          <Store size={15} color="#ffd700" />
-          <span style={{ fontSize: '11px', fontWeight: '900', color: '#ffd700', textTransform: 'uppercase' }}>
-            Verified Merchant Partner
-          </span>
-        </div>
-
-        {/* Hero Title */}
-        <div style={{
-          position: 'absolute',
-          bottom: '16px',
-          left: '18px',
-          right: '18px'
-        }}>
-          <h2 style={{ fontSize: '26px', fontWeight: '950', color: '#ffffff', letterSpacing: '0.4px', lineHeight: '1.15' }}>
-            Business Man Panel
-          </h2>
-          <p style={{ fontSize: '13px', color: '#ffd700', fontWeight: '800', marginTop: '3px' }}>
-            Post Your Offer Once a Month to 50,000+ Local Buyers
-          </p>
-        </div>
-      </div>
-
-      <div style={{ padding: '16px 18px' }}>
-        {/* Price Card from Screenshot 4: ₹499/- */}
-        <div style={{
-          background: 'linear-gradient(135deg, #ffd700 0%, #f5a623 50%, #d48806 100%)',
-          borderRadius: '22px',
-          padding: '20px 22px',
-          color: '#000000',
-          textAlign: 'center',
-          boxShadow: '0 8px 30px rgba(244, 180, 0, 0.4)',
-          marginBottom: '20px',
-          position: 'relative'
-        }}>
-          <div style={{
-            fontSize: '12px',
-            fontWeight: '900',
-            textTransform: 'uppercase',
-            letterSpacing: '0.8px',
-            backgroundColor: '#000',
-            color: '#ffd700',
-            display: 'inline-block',
-            padding: '4px 14px',
-            borderRadius: '12px',
-            marginBottom: '8px'
-          }}>
-            Merchant Growth Pass
-          </div>
-
-          <div style={{ fontSize: '44px', fontWeight: '950', lineHeight: '1' }}>
-            ₹499/-
-          </div>
-
-          <div style={{ fontSize: '15px', fontWeight: '900', marginTop: '4px' }}>
-            Post Your Offer Once a Month
-          </div>
-          <p style={{ fontSize: '12px', fontWeight: '700', opacity: 0.9, marginTop: '4px' }}>
-            Active across Hyderabad Near-Me Feeds, Maps & Category Search
-          </p>
-        </div>
-
-        {/* Feature Checkmarks from Screenshot 4 */}
-        <div style={{
-          background: '#151518',
-          border: '1.5px solid rgba(255, 215, 0, 0.28)',
-          borderRadius: '20px',
-          padding: '18px 20px',
-          marginBottom: '22px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.5)'
-        }}>
-          {[
-            { text: 'Upload Offer Image & Storefront Photo', desc: 'High-res visuals in nearby customer feeds' },
-            { text: 'Edit Unlimited Times Anytime in Cycle', desc: 'Switch your discounts & products 24/7' },
-            { text: 'Track Real-Time Views & Customer Leads', desc: 'Direct phone calls, directions & QR scans' }
-          ].map((item, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: i === 2 ? 0 : '16px' }}>
-              <div style={{
-                width: '26px',
-                height: '26px',
-                borderRadius: '50%',
-                backgroundColor: '#22c55e',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 12px rgba(34, 197, 94, 0.5)',
-                flexShrink: 0,
-                marginTop: '2px'
-              }}>
-                <CheckCircle2 size={16} strokeWidth={3} />
+    <div>
+      <Header title="Business Dashboard" showBack={false} showNotifications={true} />
+      <DashboardShell
+        title={myBusiness?.business_name || user?.name || 'Business Owner'}
+        roleLabel="Business Portal"
+        accentColor="#ffd700"
+        navItems={navItems}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      >
+        {activeTab === 'overview' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ background: 'linear-gradient(135deg, #241d08 0%, #141418 100%)', border: '1.5px solid rgba(255,215,0,0.35)', borderRadius: '18px', padding: '18px 20px' }}>
+              <div style={{ fontSize: '11px', color: '#ffd700', fontWeight: 800, textTransform: 'uppercase' }}>
+                Status: {myBusiness?.status || 'Profile Incomplete'}
               </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: '#ffffff' }}>
-                  {item.text}
+              <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginTop: '4px' }}>
+                {myBusiness?.business_name || 'Setup Your Storefront'}
+              </h2>
+              <p style={{ fontSize: '12px', color: '#a0a0ab', marginTop: '4px' }}>
+                Manage your monthly offers, Cloudinary storefront media, and live customer orders.
+              </p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+              {[
+                { label: 'My Offers', val: myOffers.length, color: '#ffd700' },
+                { label: 'Approved Live', val: myOffers.filter((o) => o.status === 'Approved').length, color: '#22c55e' },
+                { label: 'Store Orders', val: myOrders.length, color: '#3b82f6' },
+                { label: 'Pending Orders', val: myOrders.filter((o) => o.order_status === 'New Order').length, color: '#f59e0b' },
+              ].map((s) => (
+                <div key={s.label} style={{ background: '#141418', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '14px' }}>
+                  <div style={{ fontSize: '11px', color: '#8e8e93', fontWeight: 700 }}>{s.label}</div>
+                  <div style={{ fontSize: '24px', fontWeight: 950, color: s.color, marginTop: '4px' }}>{s.val}</div>
                 </div>
-                <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
-                  {item.desc}
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'profile' && (
+          <form onSubmit={handleSaveBusiness} style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.25)', borderRadius: '18px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>My Business Profile</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <input className="form-input" placeholder="Business Name" value={bizForm.business_name} onChange={(e) => setBizForm({ ...bizForm, business_name: e.target.value })} required />
+              <select className="form-input" value={bizForm.category_name} onChange={(e) => setBizForm({ ...bizForm, category_name: e.target.value })}>
+                {(categories.length ? categories : [{ name: 'Mobiles' }, { name: 'Fashion' }, { name: 'Grocery' }, { name: 'Dining' }]).map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <input className="form-input" placeholder="Phone" value={bizForm.phone} onChange={(e) => setBizForm({ ...bizForm, phone: e.target.value })} />
+              <input className="form-input" placeholder="WhatsApp" value={bizForm.whatsapp} onChange={(e) => setBizForm({ ...bizForm, whatsapp: e.target.value })} />
+              <input className="form-input" placeholder="City" value={bizForm.city} onChange={(e) => setBizForm({ ...bizForm, city: e.target.value })} />
+              <input className="form-input" placeholder="Area / Locality" value={bizForm.area} onChange={(e) => setBizForm({ ...bizForm, area: e.target.value })} />
+            </div>
+            <input className="form-input" placeholder="Full Address" value={bizForm.address} onChange={(e) => setBizForm({ ...bizForm, address: e.target.value })} />
+            <input className="form-input" placeholder="Working Hours (e.g. 10 AM - 9 PM)" value={bizForm.working_hours} onChange={(e) => setBizForm({ ...bizForm, working_hours: e.target.value })} />
+            <textarea className="form-input" rows={3} placeholder="Business Description" value={bizForm.description} onChange={(e) => setBizForm({ ...bizForm, description: e.target.value })} />
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <CloudinaryUploadField
+                label="Business Logo"
+                value={bizForm.logo_url}
+                folder="offers-now/logos"
+                onUploaded={({ url, publicId }) => setBizForm({ ...bizForm, logo_url: url, logo_public_id: publicId })}
+              />
+              <CloudinaryUploadField
+                label="Cover Image"
+                value={bizForm.cover_url}
+                folder="offers-now/covers"
+                onUploaded={({ url, publicId }) => setBizForm({ ...bizForm, cover_url: url, cover_public_id: publicId })}
+              />
+            </div>
+
+            <button type="submit" className="gold-glow-button" style={{ alignSelf: 'flex-start', padding: '10px 20px', borderRadius: '20px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <CheckCircle2 size={15} /> Save Business Profile
+            </button>
+          </form>
+        )}
+
+        {activeTab === 'offers' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>Manage Offers</h2>
+              <button onClick={() => setActiveTab('add-offer')} className="gold-glow-button" style={{ padding: '7px 14px', borderRadius: '16px', fontSize: '12px', cursor: 'pointer' }}>
+                + New Offer
+              </button>
+            </div>
+            {myOffers.map((o) => (
+              <div key={o.id} style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.2)', borderRadius: '14px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>{o.title} — <span style={{ color: '#ffd700' }}>{o.discount}</span></div>
+                  <div style={{ fontSize: '12px', color: '#8e8e93' }}>{o.description} • Expires: {o.validTill}</div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 800, color: o.status === 'Approved' ? '#22c55e' : '#f59e0b' }}>{o.status}</span>
+                  <button
+                    onClick={() => updateOffer(o.id, { status: o.status === 'Inactive' ? 'Pending' : 'Inactive' })}
+                    style={{ background: '#1f1f26', border: '1px solid rgba(255,255,255,0.12)', color: '#fff', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', cursor: 'pointer' }}
+                  >
+                    {o.status === 'Inactive' ? 'Activate' : 'Deactivate'}
+                  </button>
+                  <button onClick={() => deleteOffer(o.id)} style={{ background: 'rgba(239,68,68,0.12)', border: 'none', color: '#ef4444', padding: '6px', borderRadius: '8px', cursor: 'pointer' }}>
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </div>
-            </div>
-          ))}
-
-          {/* Primary CTA: Post Your Offer from Screenshot 4 */}
-          <button
-            onClick={() => navigate('/business/post-offer')}
-            style={{
-              width: '100%',
-              marginTop: '20px',
-              background: 'linear-gradient(180deg, #ffde59 0%, #f4b400 100%)',
-              color: '#000000',
-              border: 'none',
-              borderRadius: '28px',
-              padding: '15px',
-              fontSize: '16px',
-              fontWeight: '950',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 6px 22px rgba(244, 180, 0, 0.5)'
-            }}
-          >
-            <span>✏️</span>
-            <span>Post Your Offer</span>
-          </button>
-        </div>
-
-        {/* Live Active Deal Snapshot */}
-        <h3 style={{ fontSize: '15px', fontWeight: '900', color: '#ffd700', marginBottom: '10px' }}>
-          Your Currently Active Deal
-        </h3>
-        <div style={{
-          background: '#151518',
-          border: '1.5px solid rgba(255, 215, 0, 0.3)',
-          borderRadius: '18px',
-          padding: '14px',
-          display: 'flex',
-          gap: '12px',
-          marginBottom: '20px',
-          cursor: 'pointer'
-        }}
-        onClick={() => navigate('/offers/sri-sai-mobiles')}
-        >
-          <img
-            src={myLiveOffer.bannerImage}
-            alt={myLiveOffer.title}
-            style={{ width: '80px', height: '80px', borderRadius: '12px', objectFit: 'cover' }}
-          />
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <h4 style={{ fontSize: '15px', fontWeight: '900', color: '#fff' }}>{myLiveOffer.title}</h4>
-              <span style={{ backgroundColor: '#ffd700', color: '#000', fontSize: '10px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px' }}>
-                {myLiveOffer.discount}
-              </span>
-            </div>
-            <p style={{ fontSize: '12px', color: '#a0a0a0', marginTop: '2px' }}>{myLiveOffer.description}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#22c55e', marginTop: '6px', fontWeight: '700' }}>
-              <span className="live-beacon" />
-              <span>Status: LIVE</span>
-              <span>•</span>
-              <span style={{ color: '#ffd700' }}>12,410 Views</span>
-            </div>
+            ))}
           </div>
-        </div>
+        )}
 
-        {/* Quick Hub Navigation Cards */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '10px',
-          marginBottom: '20px'
-        }}>
-          <div
-            onClick={() => navigate('/business/analytics')}
-            style={{
-              background: '#151518',
-              border: '1px solid rgba(255, 215, 0, 0.25)',
-              borderRadius: '16px',
-              padding: '14px',
-              cursor: 'pointer'
-            }}
-          >
-            <BarChart3 size={20} color="#ffd700" style={{ marginBottom: '4px' }} />
-            <div style={{ fontSize: '14px', fontWeight: '900', color: '#fff' }}>Lead Analytics</div>
-            <div style={{ fontSize: '11px', color: '#22c55e', marginTop: '2px' }}>482 Phone Calls &gt;</div>
+        {activeTab === 'add-offer' && (
+          <form onSubmit={handleCreateOffer} style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.25)', borderRadius: '18px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>Add New Offer</h2>
+            <p style={{ fontSize: '12px', color: '#a0a0ab' }}>Monthly offer posting limit is enforced by the backend database rules.</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <input className="form-input" placeholder="Offer Title" value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} required />
+              <select className="form-input" value={offerForm.category_name} onChange={(e) => setOfferForm({ ...offerForm, category_name: e.target.value })}>
+                {(categories.length ? categories : [{ name: 'Mobiles' }, { name: 'Fashion' }, { name: 'Grocery' }, { name: 'Dining' }]).map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <input className="form-input" placeholder="Discount (e.g. 40% OFF)" value={offerForm.discount_text} onChange={(e) => setOfferForm({ ...offerForm, discount_text: e.target.value })} required />
+              <input type="number" className="form-input" placeholder="Offer Price (₹)" value={offerForm.offer_price} onChange={(e) => setOfferForm({ ...offerForm, offer_price: e.target.value })} />
+              <input type="date" className="form-input" value={offerForm.expiry_date} onChange={(e) => setOfferForm({ ...offerForm, expiry_date: e.target.value })} required />
+            </div>
+            <input className="form-input" placeholder="Short Headline" value={offerForm.description} onChange={(e) => setOfferForm({ ...offerForm, description: e.target.value })} required />
+            <textarea className="form-input" rows={3} placeholder="Full Description & Terms" value={offerForm.long_description} onChange={(e) => setOfferForm({ ...offerForm, long_description: e.target.value })} />
+            <CloudinaryUploadField
+              label="Offer Banner Image"
+              value={offerForm.banner_image_url}
+              folder="offers-now/offers"
+              onUploaded={({ url, publicId }) => setOfferForm({ ...offerForm, banner_image_url: url, banner_public_id: publicId })}
+            />
+            <button type="submit" className="gold-glow-button" style={{ alignSelf: 'flex-start', padding: '10px 20px', borderRadius: '20px', cursor: 'pointer' }}>
+              Publish Offer for Approval
+            </button>
+          </form>
+        )}
+
+        {activeTab === 'orders' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>Business Orders</h2>
+            {myOrders.length === 0 ? (
+              <div style={{ background: '#141418', borderRadius: '16px', padding: '24px', color: '#8e8e93' }}>No orders for your business yet.</div>
+            ) : (
+              myOrders.map((ord) => (
+                <div key={ord.id} style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.2)', borderRadius: '14px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: 800 }}>{ord.order_number}</div>
+                    <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>{ord.customer_name} • {ord.offer_title}</div>
+                    <div style={{ fontSize: '12px', color: '#8e8e93' }}>Qty: {ord.quantity} • ₹{ord.total_amount} • {ord.customer_phone || ord.customer_email}</div>
+                  </div>
+                  <select
+                    className="form-input"
+                    style={{ width: 'auto', padding: '7px 12px', fontSize: '12px' }}
+                    value={ord.order_status}
+                    onChange={(e) => updateOrderStatus(ord.id, e.target.value)}
+                  >
+                    {['New Order', 'Accepted', 'Processing', 'Ready', 'Completed', 'Cancelled'].map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                </div>
+              ))
+            )}
           </div>
+        )}
 
-          <div
-            onClick={() => navigate('/business/profile')}
-            style={{
-              background: '#151518',
-              border: '1px solid rgba(255, 215, 0, 0.25)',
-              borderRadius: '16px',
-              padding: '14px',
-              cursor: 'pointer'
-            }}
-          >
-            <Store size={20} color="#ffd700" style={{ marginBottom: '4px' }} />
-            <div style={{ fontSize: '14px', fontWeight: '900', color: '#fff' }}>Store Settings</div>
-            <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>Manage Profile &gt;</div>
-          </div>
-        </div>
-
-        {/* Grow Your Business with Franchise Link from Screenshot 4 */}
-        <div
-          onClick={() => navigate('/franchise')}
-          style={{
-            background: 'linear-gradient(135deg, #1c170a 0%, #2b220a 100%)',
-            border: '1.5px solid #d4af37',
-            borderRadius: '18px',
-            padding: '16px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            cursor: 'pointer',
-            boxShadow: '0 4px 15px rgba(212, 175, 55, 0.2)'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '26px' }}>🤝</span>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: '900', color: '#ffd700' }}>
-                Grow Your Business with Offers NOW
+        {activeTab === 'notifications' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff' }}>Notifications</h2>
+            {notifications.map((n) => (
+              <div key={n.id} style={{ background: '#141418', borderRadius: '14px', padding: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ fontSize: '14px', fontWeight: 800, color: '#ffd700' }}>{n.title}</div>
+                <div style={{ fontSize: '12px', color: '#ccc', marginTop: '4px' }}>{n.message}</div>
               </div>
-              <div style={{ fontSize: '11px', color: '#a0a0a0', marginTop: '2px' }}>
-                Explore Area Franchise Model & Earn ₹1.25L+ Monthly
-              </div>
-            </div>
+            ))}
           </div>
-          <ArrowRight size={18} color="#ffd700" />
-        </div>
-      </div>
+        )}
+
+        {activeTab === 'support' && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await createSupportTicket({ subject: ticketSubject, message: ticketMsg });
+              setTicketSubject('');
+              setTicketMsg('');
+              showToast('Support ticket sent!');
+            }}
+            style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.2)', borderRadius: '18px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}
+          >
+            <h3 style={{ fontSize: '16px', fontWeight: 900, color: '#fff' }}>Merchant Support ({supportTickets.length} tickets)</h3>
+            <input className="form-input" placeholder="Subject" value={ticketSubject} onChange={(e) => setTicketSubject(e.target.value)} required />
+            <textarea className="form-input" rows={3} placeholder="Describe your request..." value={ticketMsg} onChange={(e) => setTicketMsg(e.target.value)} required />
+            <button type="submit" className="gold-glow-button" style={{ alignSelf: 'flex-start', padding: '9px 18px', borderRadius: '18px', cursor: 'pointer' }}>Submit Ticket</button>
+          </form>
+        )}
+      </DashboardShell>
     </div>
   );
 }

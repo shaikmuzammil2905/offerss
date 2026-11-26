@@ -16,6 +16,9 @@ import DownloadAppModal from './components/DownloadAppModal';
 import SplashScreen from './pages/SplashScreen';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ProtectedRoute from './components/ProtectedRoute';
+import UserDashboardPage from './pages/UserDashboardPage';
 import HomePage from './pages/HomePage';
 import OffersPage from './pages/OffersPage';
 import OfferDetailsPage from './pages/OfferDetailsPage';
@@ -77,6 +80,7 @@ function AppLayout() {
   const isConsumerSection = ['/home', '/offers', '/map', '/profile'].includes(location.pathname) || location.pathname.startsWith('/offers/');
   
   const isSplashRoute = location.pathname === '/';
+  const isAuthRoute = location.pathname.startsWith('/login') || location.pathname.startsWith('/signup') || location.pathname === '/forgot-password';
 
   return (
     <div className="app-wrapper">
@@ -87,7 +91,7 @@ function AppLayout() {
       <DownloadAppModal />
 
       {/* Desktop Wide Navigation Bar (Shown only on >= 1024px screens) */}
-      {!isSplashRoute && <DesktopNavbar />}
+      {!isSplashRoute && !isAuthRoute && <DesktopNavbar />}
 
       {/* Dynamic Splash Screen on Website Entry */}
       {showEntrySplash && (
@@ -101,37 +105,52 @@ function AppLayout() {
           <Routes>
             <Route path="/" element={<SplashScreen />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/login/:roleSlug" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/signup/:roleSlug" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/home" element={<HomePage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/offers/:id" element={<OfferDetailsPage />} />
+            <Route path="/categories/:slug" element={<OffersPage />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/subscribe" element={<SubscribePage />} />
+            <Route path="/contact" element={<HelpSupportPage />} />
+
+            {/* User Role Dashboard */}
+            <Route path="/user/dashboard" element={<ProtectedRoute allowedRoles={['user', 'master_super_admin']}><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/user/orders" element={<ProtectedRoute allowedRoles={['user', 'master_super_admin']}><UserDashboardPage /></ProtectedRoute>} />
+            <Route path="/user/profile" element={<ProtectedRoute allowedRoles={['user', 'master_super_admin']}><ProfilePage /></ProtectedRoute>} />
+            <Route path="/user/saved-offers" element={<ProtectedRoute allowedRoles={['user', 'master_super_admin']}><SavedOffersPage /></ProtectedRoute>} />
+            <Route path="/user/notifications" element={<ProtectedRoute allowedRoles={['user', 'master_super_admin']}><NotificationsPage /></ProtectedRoute>} />
 
             {/* Admin Command Center */}
-            <Route path="/admin" element={<AdminDashboardPage />} />
-            <Route path="/admin/users" element={<AdminCustomersPage />} />
-            <Route path="/admin/merchants" element={<AdminMerchantsPage />} />
-            <Route path="/admin/franchises" element={<AdminFranchisesPage />} />
-            <Route path="/admin/finance" element={<AdminFinancePage />} />
-            <Route path="/admin/shop-requests" element={<AdminShopRequestsPage />} />
-            <Route path="/admin/franchise-requests" element={<AdminFranchiseRequestsPage />} />
-            <Route path="/admin/offer-requests" element={<AdminOfferRequestsPage />} />
+            <Route path="/admin" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminDashboardPage /></ProtectedRoute>} />
+            <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminDashboardPage /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminCustomersPage /></ProtectedRoute>} />
+            <Route path="/admin/merchants" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminMerchantsPage /></ProtectedRoute>} />
+            <Route path="/admin/franchises" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminFranchisesPage /></ProtectedRoute>} />
+            <Route path="/admin/finance" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminFinancePage /></ProtectedRoute>} />
+            <Route path="/admin/shop-requests" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminShopRequestsPage /></ProtectedRoute>} />
+            <Route path="/admin/franchise-requests" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminFranchiseRequestsPage /></ProtectedRoute>} />
+            <Route path="/admin/offer-requests" element={<ProtectedRoute allowedRoles={['master_super_admin']}><AdminOfferRequestsPage /></ProtectedRoute>} />
 
             {/* Business Merchant Portal & Sub-Pages */}
-            <Route path="/business" element={<BusinessPanelPage />} />
-            <Route path="/business/post-offer" element={<BusinessPostOfferPage />} />
-            <Route path="/business/analytics" element={<BusinessAnalyticsPage />} />
-            <Route path="/business/my-offers" element={<OffersPage />} />
-            <Route path="/business/profile" element={<BusinessProfilePage />} />
+            <Route path="/business" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><BusinessPanelPage /></ProtectedRoute>} />
+            <Route path="/business/dashboard" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><BusinessPanelPage /></ProtectedRoute>} />
+            <Route path="/business/post-offer" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><BusinessPostOfferPage /></ProtectedRoute>} />
+            <Route path="/business/analytics" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><BusinessAnalyticsPage /></ProtectedRoute>} />
+            <Route path="/business/my-offers" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><OffersPage /></ProtectedRoute>} />
+            <Route path="/business/profile" element={<ProtectedRoute allowedRoles={['business', 'master_super_admin']}><BusinessProfilePage /></ProtectedRoute>} />
 
             {/* Franchise Portal & Dedicated Sub-Pages */}
-            <Route path="/franchise" element={<FranchisePanelPage />} />
-            <Route path="/franchise/register-business" element={<FranchiseRegisterBusinessPage />} />
-            <Route path="/franchise/manage-offers" element={<FranchiseManageOffersPage />} />
-            <Route path="/franchise/earnings" element={<EarningsPage />} />
-            <Route path="/franchise/reports" element={<FranchiseReportsPage />} />
-            <Route path="/franchise/profile" element={<FranchiseProfilePage />} />
+            <Route path="/franchise" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchisePanelPage /></ProtectedRoute>} />
+            <Route path="/franchise/dashboard" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchisePanelPage /></ProtectedRoute>} />
+            <Route path="/franchise/register-business" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchiseRegisterBusinessPage /></ProtectedRoute>} />
+            <Route path="/franchise/manage-offers" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchiseManageOffersPage /></ProtectedRoute>} />
+            <Route path="/franchise/earnings" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><EarningsPage /></ProtectedRoute>} />
+            <Route path="/franchise/reports" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchiseReportsPage /></ProtectedRoute>} />
+            <Route path="/franchise/profile" element={<ProtectedRoute allowedRoles={['area_franchise', 'master_super_admin']}><FranchiseProfilePage /></ProtectedRoute>} />
 
             {/* Customer Profile & Sub-Pages */}
             <Route path="/profile" element={<ProfilePage />} />
@@ -154,7 +173,7 @@ function AppLayout() {
       </div>
 
       {/* Desktop Luxury Footer (Shown only on >= 1024px screens) */}
-      {!isSplashRoute && <DesktopFooter />}
+      {!isSplashRoute && !isAuthRoute && <DesktopFooter />}
     </div>
   );
 }

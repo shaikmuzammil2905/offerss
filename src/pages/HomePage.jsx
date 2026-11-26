@@ -7,10 +7,10 @@ import { useApp } from '../context/AppContext';
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { offers, selectedCity, searchQuery, setSearchQuery } = useApp();
+  const { offers, categories: dbCategories, banners, selectedCity, searchQuery, setSearchQuery } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = ['All', 'Mobiles', 'Fashion', 'Grocery', 'Dining'];
+  const categories = ['All', ...(dbCategories.length ? dbCategories.filter((c) => c.is_active !== false).map((c) => c.name) : ['Mobiles', 'Fashion', 'Grocery', 'Dining'])];
 
   const filteredOffers = offers.filter(o => {
     const matchesCategory = selectedCategory === 'All' || o.category?.toLowerCase() === selectedCategory.toLowerCase();
@@ -72,6 +72,32 @@ export default function HomePage() {
           )}
         </div>
       </div>
+
+      {/* Live CMS Banners from Master Super Admin */}
+      {banners && banners.filter((b) => b.is_active !== false).length > 0 && (
+        <div style={{ maxWidth: '1400px', margin: '8px auto 0', padding: '0 20px' }}>
+          {banners.filter((b) => b.is_active !== false).slice(0, 1).map((b) => (
+            <div
+              key={b.id}
+              onClick={() => navigate(b.cta_link || '/offers')}
+              style={{
+                position: 'relative',
+                borderRadius: '18px',
+                overflow: 'hidden',
+                height: '150px',
+                border: '1.5px solid rgba(255,215,0,0.35)',
+                cursor: 'pointer',
+              }}
+            >
+              <img src={b.image_url} alt={b.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 100%)', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '18px 24px' }}>
+                <div style={{ fontSize: '18px', fontWeight: 950, color: '#ffd700' }}>{b.title}</div>
+                {b.subtitle && <div style={{ fontSize: '12px', color: '#fff', marginTop: '4px' }}>{b.subtitle}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Main Responsive Layout Wrapper:
           Mobile: Vertical flow

@@ -26,12 +26,41 @@ import {
 export default function OfferDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { offers, savedOfferIds, toggleSaveOffer, showToast } = useApp();
+  const { offers, savedOfferIds, toggleSaveOffer, showToast, placeOrder, isAuthenticated } = useApp();
 
   const offer = offers.find(o => o.id === id) || offers[0];
-  const isSaved = savedOfferIds.includes(offer.id);
+  const isSaved = offer ? savedOfferIds.includes(offer.id) : false;
   const [couponCopied, setCouponCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [orderQty, setOrderQty] = useState(1);
+  const [orderNotes, setOrderNotes] = useState('');
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  if (!offer) {
+    return (
+      <div style={{ padding: '40px 20px', textAlign: 'center', color: '#8e8e93' }}>
+        Offer not found or expired.
+      </div>
+    );
+  }
+
+  const handlePlaceOrder = async () => {
+    if (!isAuthenticated) {
+      showToast('Please sign in to place an order', 'info');
+      navigate('/login/user');
+      return;
+    }
+    setPlacingOrder(true);
+    try {
+      await placeOrder({ offerId: offer.id, quantity: orderQty, notes: orderNotes });
+      triggerGoldConfetti();
+      navigate('/user/dashboard');
+    } catch (err) {
+      showToast(err.message || 'Failed to place order', 'error');
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
 
   const couponCode = `OFFERSNOW-${offer.discount.replace('%', '').trim()}OFF`;
 
@@ -359,6 +388,51 @@ export default function OfferDetailsPage() {
             >
               <Navigation size={16} color="#ffd700" />
               <span>Map Route</span>
+            </button>
+          </div>
+
+          {/* Real Supabase Order Placement Box */}
+          <div style={{
+            background: 'linear-gradient(135deg, #1b170a 0%, #141418 100%)',
+            border: '1.5px solid rgba(255, 215, 0, 0.4)',
+            borderRadius: '18px',
+            padding: '16px',
+            marginBottom: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}>
+            <div style={{ fontSize: '14px', fontWeight: '900', color: '#ffd700' }}>
+              Place Order / Reserve Deal
+            </div>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <label style={{ fontSize: '12px', color: '#ccc' }}>Qty:</label>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={orderQty}
+                onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
+                className="form-input"
+                style={{ width: '74px', padding: '8px 10px' }}
+              />
+              <input
+                type="text"
+                placeholder="Optional pickup / order note..."
+                value={orderNotes}
+                onChange={(e) => setOrderNotes(e.target.value)}
+                className="form-input"
+                style={{ flex: 1, minWidth: '160px', padding: '8px 12px' }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handlePlaceOrder}
+              disabled={placingOrder}
+              className="gold-glow-button"
+              style={{ borderRadius: '24px', padding: '12px', fontSize: '14px', cursor: 'pointer' }}
+            >
+              {placingOrder ? 'Placing Order...' : `Confirm Order (₹${(Number(offer.offer_price || 99) * orderQty).toFixed(0)})`}
             </button>
           </div>
 
