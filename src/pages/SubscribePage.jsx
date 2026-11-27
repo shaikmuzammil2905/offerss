@@ -1,44 +1,89 @@
 import React, { useState } from 'react';
 import Header from '../components/Header';
 import { useApp } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
 import { Crown, CheckCircle2, ShieldCheck, Zap, Sparkles, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function SubscribePage() {
   const navigate = useNavigate();
-  const { showToast } = useApp();
-  const [selectedPlan, setSelectedPlan] = useState('monthly');
+  const { showToast, subscriptionPlans, isAuthenticated, user } = useApp();
+  const [selectedPlan, setSelectedPlan] = useState('monthly-vip');
+  const [submitting, setSubmitting] = useState(false);
 
-  const plans = [
-    {
-      id: 'monthly',
-      name: 'Monthly VIP Ad-Free Pass',
-      price: '₹9',
-      period: '/ month',
-      popular: true,
-      desc: 'Cancel anytime. Instant digital activation across all stores.',
-      perks: [
-        '100% Ad-Free Experience across the entire app',
-        'Exclusive 50% Extra Discounts on select flagship stores',
-        'Early 2-hour priority reservation on Flash Sales',
-        'Personalized local notifications for deals near you'
+  const plans = subscriptionPlans.length > 0
+    ? [
+        ...subscriptionPlans.filter((p) => p.is_active !== false).map((p) => ({
+          id: p.slug || p.id,
+          dbId: p.id,
+          name: p.name,
+          price: `₹${p.price}`,
+          period: p.billing_cycle === 'yearly' ? '/ year' : '/ month',
+          popular: p.is_popular,
+          desc: p.description || 'Instant digital activation across all stores.',
+          perks: Array.isArray(p.perks) ? p.perks : ['100% Ad-Free Experience', 'All Offers & Features'],
+        })),
+        {
+          id: 'free-plan',
+          dbId: null,
+          name: 'Free Plan With Ads',
+          price: '₹0',
+          period: '/ forever',
+          popular: false,
+          desc: 'View Offers & Deals with standard ads.',
+          perks: ['Browse all local offers', 'Save favorite deals', 'Standard map radar access'],
+        },
       ]
-    },
-    {
-      id: 'annual',
-      name: 'Annual VIP Gold Membership',
-      price: '₹89',
-      period: '/ year (Save 20%)',
-      popular: false,
-      desc: 'Billed annually. Full 365-day access to all VIP merchant savings.',
-      perks: [
-        'All Monthly VIP perks included',
-        'Free ₹100 Welcome In-Store Voucher upon signup',
-        'Zero convenience fee on partner event passes',
-        'Direct VIP WhatsApp Hotline Support'
-      ]
+    : [
+        {
+          id: 'monthly-vip',
+          dbId: null,
+          name: 'Monthly VIP Ad-Free Pass',
+          price: '₹9',
+          period: '/ month',
+          popular: true,
+          desc: 'No Ads • No Distractions. Cancel anytime.',
+          perks: ['No Ads (₹9 Plan)', 'All Offers', 'All Features', 'Premium Experience'],
+        },
+        {
+          id: 'free-plan',
+          dbId: null,
+          name: 'Free Plan With Ads',
+          price: '₹0',
+          period: '/ forever',
+          popular: false,
+          desc: 'View Offers & Deals with standard ads.',
+          perks: ['Browse all local offers', 'Save favorite deals', 'Standard map radar access'],
+        },
+      ];
+
+  const handleSubscribe = async () => {
+    if (selectedPlan === 'free-plan') {
+      navigate('/offers');
+      return;
     }
-  ];
+    if (!isAuthenticated || !user?.id) {
+      showToast('Please sign in to request a VIP subscription', 'info');
+      navigate('/login/user');
+      return;
+    }
+    const chosen = plans.find((p) => p.id === selectedPlan);
+    setSubmitting(true);
+    try {
+      if (chosen?.dbId) {
+        await supabase.from('subscriptions').insert({
+          user_id: user.id,
+          plan_id: chosen.dbId,
+          status: 'Pending',
+        });
+      }
+      showToast(`Subscription request for ${chosen?.name || 'VIP Pass'} submitted! Pending payment confirmation.`);
+    } catch (err) {
+      showToast(err.message || 'Could not submit subscription request', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div style={{ paddingBottom: '90px' }}>
@@ -193,7 +238,8 @@ export default function SubscribePage() {
 
         {/* Subscribe Action Button */}
         <button
-          onClick={() => showToast(`VIP Pass (${selectedPlan === 'monthly' ? '₹9/Month' : '₹89/Year'}) activated! Enjoy ad-free deals.`)}
+          onClick={handleSubscribe}
+          disabled={submitting}
           className="gold-glow-button"
           style={{
             width: '100%',
@@ -208,7 +254,7 @@ export default function SubscribePage() {
             textAlign: 'center'
           }}
         >
-          Activate VIP Pass Now
+          {submitting ? 'Submitting...' : selectedPlan === 'free-plan' ? 'Continue with Free Plan' : 'Subscribe Now'}
         </button>
       </div>
     </div>

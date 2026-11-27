@@ -138,16 +138,37 @@ export default function BusinessPanelPage() {
       >
         {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ background: 'linear-gradient(135deg, #241d08 0%, #141418 100%)', border: '1.5px solid rgba(255,215,0,0.35)', borderRadius: '18px', padding: '18px 20px' }}>
-              <div style={{ fontSize: '11px', color: '#ffd700', fontWeight: 800, textTransform: 'uppercase' }}>
-                Status: {myBusiness?.status || 'Profile Incomplete'}
+            {/* Iconic Business Man Panel Card (₹499/-) */}
+            <div style={{
+              background: 'linear-gradient(135deg, #ffd700 0%, #f5a623 55%, #d48806 100%)',
+              borderRadius: '20px',
+              padding: '20px',
+              color: '#000',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '16px',
+              boxShadow: '0 8px 28px rgba(244, 180, 0, 0.35)',
+            }}>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', background: '#000', color: '#ffd700', display: 'inline-block', padding: '3px 10px', borderRadius: '10px', marginBottom: '6px' }}>
+                  Business Man Panel • {myBusiness?.status || 'Partner'}
+                </div>
+                <h2 style={{ fontSize: '22px', fontWeight: 950 }}>{myBusiness?.business_name || 'Post Your Offer Once a Month'}</h2>
+                <div style={{ fontSize: '34px', fontWeight: 950, lineHeight: 1.1, marginTop: '4px' }}>₹499/-</div>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px', fontSize: '12px', fontWeight: 800 }}>
+                  <span>✅ Upload Offer Image</span>
+                  <span>✅ Edit Unlimited Times</span>
+                  <span>✅ Track Views & Leads</span>
+                </div>
               </div>
-              <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginTop: '4px' }}>
-                {myBusiness?.business_name || 'Setup Your Storefront'}
-              </h2>
-              <p style={{ fontSize: '12px', color: '#a0a0ab', marginTop: '4px' }}>
-                Manage your monthly offers, Cloudinary storefront media, and live customer orders.
-              </p>
+              <button
+                onClick={() => setActiveTab('add-offer')}
+                style={{ background: '#000', color: '#ffd700', border: 'none', borderRadius: '22px', padding: '12px 22px', fontWeight: 900, fontSize: '13.5px', cursor: 'pointer' }}
+              >
+                Post Your Offer →
+              </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>

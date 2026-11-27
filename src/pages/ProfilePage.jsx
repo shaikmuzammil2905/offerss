@@ -23,7 +23,7 @@ import {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { user, selectedCity, savedOfferIds, showToast } = useApp();
+  const { user, selectedCity, savedOfferIds, showToast, logout } = useApp();
 
   const menuSections = [
     {
@@ -88,8 +88,11 @@ export default function ProfilePage() {
             </div>
 
             <h2 style={{ fontSize: '20px', fontWeight: '950', color: '#ffffff' }}>
-              {user?.name || 'Ramesh Kumar'}
+              {user?.name || 'Offers User'}
             </h2>
+            {user?.email && (
+              <div style={{ fontSize: '11.5px', color: '#a0a0ab', marginTop: '2px' }}>{user.email}</div>
+            )}
             <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: '800', marginTop: '2px' }}>
               👑 Offers NOW VIP Member
             </div>
@@ -128,7 +131,8 @@ export default function ProfilePage() {
             </div>
 
             <button
-              onClick={() => {
+              onClick={async () => {
+                await logout();
                 navigate('/login');
                 showToast('Logged out successfully');
               }}

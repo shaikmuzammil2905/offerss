@@ -78,13 +78,24 @@ export default function FranchisePanelPage() {
       >
         {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ background: 'linear-gradient(135deg, #261f0e 0%, #141418 100%)', border: '1.5px solid #ffd700', borderRadius: '18px', padding: '18px 20px' }}>
-              <div style={{ fontSize: '11px', color: '#ffd700', fontWeight: 800, textTransform: 'uppercase' }}>
-                {myFranchise?.city || 'Zone'} • Commission Rate: {commissionRate}%
+            <div style={{ background: 'linear-gradient(135deg, #261f0e 0%, #141418 100%)', border: '1.5px solid #ffd700', borderRadius: '18px', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <div style={{ fontSize: '11px', color: '#ffd700', fontWeight: 800, textTransform: 'uppercase' }}>
+                  {myFranchise?.city || 'Zone'} • Commission Rate: {commissionRate}%
+                </div>
+                <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginTop: '4px' }}>
+                  Manage Your Area with <span style={{ color: '#ffd700' }}>Offers NOW</span>
+                </h2>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px', fontSize: '12px', color: '#e5e5ea' }}>
+                  <span style={{ cursor: 'pointer' }} onClick={() => setActiveTab('onboard')}>✅ Register Businesses</span>
+                  <span style={{ cursor: 'pointer' }} onClick={() => setActiveTab('businesses')}>✅ Manage Area Offers</span>
+                  <span style={{ cursor: 'pointer' }} onClick={() => setActiveTab('earnings')}>✅ Track Earnings</span>
+                  <span style={{ cursor: 'pointer' }} onClick={() => setActiveTab('reports')}>✅ View Reports</span>
+                </div>
               </div>
-              <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginTop: '4px' }}>
-                {myFranchise?.zone_name || 'Franchise Command Hub'}
-              </h2>
+              <button onClick={() => setActiveTab('onboard')} className="gold-glow-button" style={{ padding: '10px 18px', borderRadius: '20px', fontSize: '12.5px', cursor: 'pointer' }}>
+                Onboard Business →
+              </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
@@ -161,10 +172,31 @@ export default function FranchisePanelPage() {
         )}
 
         {activeTab === 'earnings' && (
-          <div style={{ background: '#141418', border: '1px solid rgba(255,215,0,0.25)', borderRadius: '18px', padding: '18px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#fff', marginBottom: '10px' }}>Commission & Earnings</h2>
-            <p style={{ fontSize: '14px', color: '#ccc' }}>Gross Territory Order Volume: <strong>₹{grossZoneVolume.toFixed(2)}</strong></p>
-            <p style={{ fontSize: '14px', color: '#ffd700', marginTop: '6px' }}>Applied Commission Rule ({commissionRate}%): <strong>₹{estimatedEarnings}</strong></p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ background: 'linear-gradient(135deg, #241d08 0%, #141418 100%)', border: '1.5px solid #ffd700', borderRadius: '18px', padding: '18px 20px' }}>
+              <div style={{ fontSize: '12px', color: '#a0a0ab', fontWeight: 700 }}>Total Earnings (This Month • {commissionRate}% Commission)</div>
+              <div style={{ fontSize: '32px', fontWeight: 950, color: '#ffd700', marginTop: '4px' }}>₹{estimatedEarnings}</div>
+              <div style={{ fontSize: '12px', color: '#ccc', marginTop: '4px' }}>Gross Territory Order Volume: ₹{grossZoneVolume.toFixed(2)}</div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+              <div style={{ background: '#141418', borderRadius: '14px', padding: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ fontSize: '12px', color: '#8e8e93' }}>Business Posts & Orders</div>
+                <div style={{ fontSize: '20px', fontWeight: 900, color: '#fff', marginTop: '4px' }}>₹{estimatedEarnings}</div>
+              </div>
+              <div style={{ background: '#141418', borderRadius: '14px', padding: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ fontSize: '12px', color: '#8e8e93' }}>Active Zone Shops</div>
+                <div style={{ fontSize: '20px', fontWeight: 900, color: '#22c55e', marginTop: '4px' }}>{zoneBusinesses.length}</div>
+              </div>
+              <div style={{ background: '#141418', borderRadius: '14px', padding: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ fontSize: '12px', color: '#8e8e93' }}>Zone Orders Count</div>
+                <div style={{ fontSize: '20px', fontWeight: 900, color: '#ffd700', marginTop: '4px' }}>{zoneOrders.length}</div>
+              </div>
+            </div>
+
+            <button onClick={() => setActiveTab('reports')} className="gold-glow-button" style={{ alignSelf: 'flex-start', padding: '10px 20px', borderRadius: '18px', cursor: 'pointer' }}>
+              View Reports →
+            </button>
           </div>
         )}
 
